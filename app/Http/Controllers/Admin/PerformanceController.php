@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePerformanceRequest;
+use App\Http\Requests\UpdatePerformanceRequest;
 use App\Services\Admin\AdminPerformanceService;
 use App\Models\Performance;
 use Illuminate\Http\Request;
@@ -28,16 +30,9 @@ class PerformanceController extends Controller
         return view('admin.performances.create', compact('totalSeats'));
     }
 
-    public function store(Request $request)
+    public function store(StorePerformanceRequest $request)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'date' => 'required|date|after:now',
-            'price' => 'required|numeric|min:0',
-        ]);
-
-        $this->adminPerformanceService->createPerformance($request->all());
+        $this->adminPerformanceService->createPerformance($request->validated());
 
         return redirect()->route('admin.performances.index')
             ->with('success', 'Спектакль добавлен.');
@@ -49,16 +44,9 @@ class PerformanceController extends Controller
         return view('admin.performances.edit', compact('performance', 'totalSeats'));
     }
 
-    public function update(Request $request, Performance $performance)
+    public function update(UpdatePerformanceRequest $request, Performance $performance)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'date' => 'required|date|after:now',
-            'price' => 'required|numeric|min:0',
-        ]);
-
-        $this->adminPerformanceService->updatePerformance($performance, $request->all());
+        $this->adminPerformanceService->updatePerformance($performance, $request->validated());
 
         return redirect()->route('admin.performances.index')
             ->with('success', 'Спектакль обновлён.');
